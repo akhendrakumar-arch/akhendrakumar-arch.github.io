@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Static CMOS Logic — Interactive Teaching Page</title>
+<style>
+:root{
+  --bg:#f7f7f4;--card:#ffffff;--text:#18212b;--muted:#5b6672;--line:#d8dde3;
+  --accent:#c65a16;--accent2:#156b78;--good:#26734d;--warn:#a05400;--soft:#fff2e9;
+  --hi:#c57a1a;--lo:#156b78;--bad:#b3261e;--wire:#222;--svgbg:#fcfcfb;--chip:#f3f5f7;--thbg:#f1e4d8;--hl:#fff4d9;--status:#f2f6f7;--btn:#aeb6bf;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--bg:#10171e;--card:#18222c;--text:#e8edf2;--muted:#9aa8b6;--line:#2c3946;--accent:#f08a4b;--accent2:#4fb3c2;--good:#5fd19a;--warn:#e3a045;--soft:#2a2118;--hi:#e3a045;--lo:#4fb3c2;--bad:#ff7b72;--wire:#cfd8e0;--svgbg:#131c25;--chip:#202c38;--thbg:#2b2a2a;--hl:#3a3320;--status:#1f2b36;--btn:#3b4b5b}
+}
+:root[data-theme="dark"]{--bg:#10171e;--card:#18222c;--text:#e8edf2;--muted:#9aa8b6;--line:#2c3946;--accent:#f08a4b;--accent2:#4fb3c2;--good:#5fd19a;--warn:#e3a045;--soft:#2a2118;--hi:#e3a045;--lo:#4fb3c2;--bad:#ff7b72;--wire:#cfd8e0;--svgbg:#131c25;--chip:#202c38;--thbg:#2b2a2a;--hl:#3a3320;--status:#1f2b36;--btn:#3b4b5b}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.55}
+header{padding:30px 20px;background:var(--card);border-bottom:1px solid var(--line)}
+header .wrap,main{max-width:1100px;margin:auto}
+h1{margin:0 0 6px;font-size:clamp(28px,4vw,46px)}
+h2{margin:0 0 14px;font-size:clamp(22px,3vw,32px)}
+h3{margin:0 0 8px}
+.lead{color:var(--muted);font-size:1.08rem;max-width:80ch}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+nav a{padding:8px 12px;border:1px solid var(--line);border-radius:999px;text-decoration:none;color:var(--text);background:var(--card)}
+nav a:hover{border-color:var(--accent)}
+main{padding:22px 18px 50px}
+section{margin:22px 0;padding:22px;background:var(--card);border:1px solid var(--line);border-radius:16px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:760px){.grid,.three{grid-template-columns:1fr}}
+.panel{padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.callout{padding:14px 16px;border-left:5px solid var(--accent);background:var(--soft);border-radius:10px}
+.formula{font-size:1.2rem;font-weight:700;padding:10px 12px;background:var(--chip);border-radius:10px;display:inline-block}
+button,select,input{font:inherit;color:inherit}
+button{min-height:44px;padding:9px 14px;border-radius:10px;border:1px solid var(--btn);background:var(--card);cursor:pointer}
+button.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+button:hover{filter:brightness(.97)}
+:focus-visible{outline:3px solid var(--accent2);outline-offset:2px}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.status{padding:10px 12px;border-radius:10px;background:var(--status);min-height:46px}
+.good{color:var(--good);font-weight:700}.warn{color:var(--warn);font-weight:700}.bad{color:var(--bad);font-weight:700}
+svg{width:100%;height:auto;background:var(--svgbg);border:1px solid var(--line);border-radius:12px}
+.wire{stroke:var(--wire);stroke-width:4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.label{font-size:20px;fill:var(--text)}
+.small{font-size:15px;fill:var(--muted)}
+.lamp{stroke:var(--wire);stroke-width:2}
+table{border-collapse:collapse;width:100%;overflow:hidden;border-radius:12px}
+th,td{border:1px solid var(--line);padding:9px;text-align:center}
+th{background:var(--thbg)}
+tr.highlight td{background:var(--hl)}
+.truth td:first-child,.truth td:nth-child(2){font-weight:700}
+.lesson-step{display:flex;gap:12px;align-items:flex-start;margin:10px 0}
+.num{min-width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:#fff;font-weight:800}
+input[type=range]{width:100%;accent-color:var(--accent)}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}
+.meter{height:14px;background:var(--line);border-radius:999px;overflow:hidden}
+.meter>div{height:100%;background:var(--accent2);width:50%}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;color:var(--muted);margin-top:8px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+.quizQ{margin:14px 0;padding:14px;border:1px solid var(--line);border-radius:12px}
+.row{display:grid;grid-template-columns:minmax(120px,170px) 1fr 76px;gap:10px;align-items:center;margin:8px 0}
+.row output{font-variant-numeric:tabular-nums;text-align:right;color:var(--muted)}
+.chk{display:flex;gap:10px;align-items:center;margin:8px 0}
+.brow{display:grid;grid-template-columns:minmax(130px,200px) 1fr 92px;gap:10px;align-items:center;margin:8px 0;font-size:.95rem}
+.brow output{font-variant-numeric:tabular-nums;text-align:right}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+.kpis div{padding:8px 12px;border-left:4px solid var(--line);background:var(--chip);border-radius:6px}
+.kpis b{display:block;font-size:1.3rem;font-variant-numeric:tabular-nums}
+.kpis span{font-size:.85rem;color:var(--muted)}
+.kpis .k-warn{border-color:var(--bad)}.kpis .k-warn b{color:var(--bad)}
+.kpis .k-good{border-color:var(--good)}
+.chart{background:var(--svgbg)}
+.gl{stroke:var(--line);stroke-width:1;fill:none}
+.ax{stroke:var(--muted);stroke-width:1.3;fill:none}
+.ct{fill:var(--muted);font-size:11px}
+.badge{cursor:pointer}
+sub,sup{line-height:0}
+footer{max-width:1100px;margin:0 auto;padding:0 18px 40px;color:var(--muted)}
+.settings{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:6px 28px;align-items:start}
+
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Static CMOS Logic</h1>
+    <p class="lead">A pull-up network of PMOS and a pull-down network of NMOS, built as duals. Toggle inputs, follow the conducting path, and connect each idea to switching, short-circuit and leakage power.</p>
+    <nav>
+      <a href="#inv">Inverter</a><a href="#explorer">Gate explorer</a><a href="#duality">Duality</a>
+      <a href="#activity">Activity and power</a><a href="#leak">Leakage</a><a href="#compare">Compare</a><a href="#quiz">Quiz</a>
+    </nav>
+  </div>
+</header>
+<main>
+<div id="settingsHost"></div>
+
+<section id="inv">
+  <h2>1. The CMOS Inverter</h2>
+  <div class="grid">
+    <div class="panel">
+      <h3>Sweep the input slowly</h3>
+      <p>Drag Vin. Near VDD/2 both transistors conduct, and a short-circuit current flows from VDD to GND.</p>
+      <div class="row"><label for="vVin">Vin</label><input id="vVin" type="range" min="0" max="1.2" step="0.01" value="0.6"><output id="vVinT"></output></div>
+      <div class="row"><label for="vR">PMOS / NMOS strength</label><input id="vR" type="range" min="0.5" max="3" step="0.1" value="1"><output id="vRT"></output></div>
+      <svg id="vSvg" viewBox="0 0 560 380" aria-label="CMOS inverter at the chosen input"></svg>
+      <div id="vStatus" class="status" aria-live="polite" style="margin-top:8px"></div>
+    </div>
+    <div>
+      <div class="kpis" id="vKpi"></div>
+      <div id="vChart1"></div>
+      <div id="vChart2" style="margin-top:10px"></div>
+    </div>
+  </div>
+  <div class="callout" style="margin-top:14px"><b>Teaching point.</b> The output has two stable states, 0 and VDD. In both, one transistor is OFF and the supply path is cut. The short-circuit current exists only during the transition, and it is largest when the input spends time near VDD/2. Slow input edges waste power.</div>
+</section>
+
+<section id="explorer">
+  <h2>2. Gate Explorer</h2>
+  <div class="panel">
+    <h3>Pick a gate and toggle its inputs</h3>
+    <p>Each transistor is labelled with its gate input. Green transistors are ON. The coloured path shows which network is driving the output.</p>
+    <div class="btnrow" id="gSel"></div>
+    <div class="btnrow" id="gIn"></div>
+    <svg id="gSvg" viewBox="0 0 700 500" aria-label="CMOS gate schematic"></svg>
+    <div class="legend"><span><i class="dot" style="background:var(--hi)"></i>pull-up path (to VDD)</span><span><i class="dot" style="background:var(--lo)"></i>pull-down path (to GND)</span><span><i class="dot" style="background:var(--good)"></i>transistor ON</span></div>
+    <div id="gStatus" class="status" aria-live="polite" style="margin-top:8px"></div>
+  </div>
+  <div class="grid" style="margin-top:18px">
+    <div><h3>Truth table</h3><div id="gTable"></div></div>
+    <div><h3>This gate</h3><div class="kpis" id="gKpi"></div><p class="formula" id="gExpr"></p></div>
+  </div>
+</section>
+
+<section id="duality">
+  <h2>3. Duality: How the Two Networks Match</h2>
+  <div class="grid">
+    <div>
+      <table>
+        <tr><th>In the pull-down (NMOS)</th><th>In the pull-up (PMOS)</th></tr>
+        <tr><td>Series</td><td>Parallel</td></tr>
+        <tr><td>Parallel</td><td>Series</td></tr>
+        <tr><td>ON when input = 1</td><td>ON when input = 0</td></tr>
+        <tr><td>Passes 0 well</td><td>Passes 1 well</td></tr>
+      </table>
+      <p style="margin-top:12px">AND in the pull-down means series NMOS. The pull-up must then be OR, which is parallel PMOS. Swap every series and parallel and you have the other network.</p>
+    </div>
+    <div class="callout">
+      <b>Why exactly one network conducts</b><br>
+      For any input, the pull-down conducts when the function (inverted) is true, and the pull-up conducts when its complement is true. The two conditions can never hold together, and one of them always holds.<br><br>
+      <b>Result:</b> the output is always driven to a full rail and there is no static path.
+    </div>
+  </div>
+</section>
+
+<section id="activity">
+  <h2>4. Switching Activity and Dynamic Power</h2>
+  <div class="grid">
+    <div class="panel">
+      <h3>Probability that the output rises</h3>
+      <p>Inputs are independent, each 1 with probability p. Uses the gate selected in section 2: <b id="aName"></b>.</p>
+      <div class="row"><label for="aP">Input probability p</label><input id="aP" type="range" min="0.05" max="0.95" step="0.01" value="0.5"><output id="aPT"></output></div>
+      <div id="aChart"></div>
+    </div>
+    <div>
+      <div class="kpis" id="aKpi"></div>
+      <p class="formula">α(0→1) = P<sub>1</sub> · (1 − P<sub>1</sub>)</p>
+      <p class="formula">P<sub>dyn</sub> = α · C<sub>L</sub> · V<sub>DD</sub><sup>2</sup> · f</p>
+      <div class="row"><label for="pC">Load CL</label><input id="pC" type="range" min="1" max="200" step="1" value="20"><output id="pCT"></output></div>
+      <div class="row"><label for="pF">Frequency f</label><input id="pF" type="range" min="50" max="2000" step="50" value="500"><output id="pFT"></output></div>
+      <div id="pBars"></div>
+    </div>
+  </div>
+  <div class="callout" style="margin-top:14px"><b>Where each term comes from.</b> Dynamic power is the energy to charge and discharge CL. Short-circuit power appears while both networks conduct during a transition (section 1). Leakage flows even when nothing switches (next section). VDD enters dynamic power as a square.</div>
+</section>
+
+<section id="leak">
+  <h2>5. Leakage and the Stack Effect</h2>
+  <div class="panel">
+    <h3>Leakage for every input vector</h3>
+    <p>The OFF network leaks. When two or more OFF transistors are in series, each one leaks less (the stack effect). The best idle vector depends on the gate.</p>
+    <div class="row"><label for="lS">Stack factor S</label><input id="lS" type="range" min="2" max="20" step="1" value="6"><output id="lST"></output></div>
+    <div id="lBars"></div>
+    <div id="lStatus" class="status" aria-live="polite" style="margin-top:8px"></div>
+  </div>
+  <div class="callout" style="margin-top:14px"><b>Model.</b> One OFF transistor leaks 1 unit. OFF transistors in parallel add up. A stack of k OFF transistors leaks roughly 1/S<sup>k−1</sup>. Real numbers depend on the technology and on the transistors above and below, so treat the bars as a ranking, not a prediction.</div>
+</section>
+
+<section id="compare">
+  <h2>6. Static CMOS Against Pass Logic</h2>
+  <div class="grid">
+    <table>
+      <tr><th></th><th>Static CMOS</th><th>Pass logic</th></tr>
+      <tr><td>Output swing</td><td class="good">Full</td><td class="warn">Reduced</td></tr>
+      <tr><td>Regeneration</td><td class="good">Every gate</td><td class="warn">None</td></tr>
+      <tr><td>Noise margin</td><td class="good">Good</td><td class="warn">Poor</td></tr>
+      <tr><td>Transistors</td><td class="warn">More</td><td class="good">Fewer</td></tr>
+      <tr><td>Static current</td><td class="good">Leakage only</td><td class="warn">Possible</td></tr>
+    </table>
+    <div class="callout"><b>Low-power rules of thumb.</b><br>Choose the topology with fewer transitions, not just fewer transistors. Reduce VDD for a quadratic gain in dynamic power. Avoid oversizing, since it adds capacitance and leakage. Balance path delays to cut glitches. Use multi-VDD and multi-Vt where timing allows.</div>
+  </div>
+</section>
+
+<section id="quiz">
+  <h2>7. Quick Check</h2>
+  <div class="quizQ"><b>Q1. In a NAND2, how are the transistors arranged?</b>
+    <div class="btnrow" data-q="q1"><button data-a="0">Series PMOS, parallel NMOS</button><button data-a="1" data-why="NAND pull-down is series NMOS; the dual pull-up is parallel PMOS.">Parallel PMOS, series NMOS</button><button data-a="0">All in series</button></div>
+    <div class="status" id="q1s">Choose an answer.</div></div>
+  <div class="quizQ"><b>Q2. Why is there almost no static current in a static CMOS gate?</b>
+    <div class="btnrow" data-q="q2"><button data-a="0">The supply is switched off</button><button data-a="1" data-why="One network conducts and the other is OFF.">Only one network conducts for any input</button><button data-a="0">The load capacitor blocks DC</button></div>
+    <div class="status" id="q2s">Choose an answer.</div></div>
+  <div class="quizQ"><b>Q3. For a 3-input NAND with p = 0.5, what is α(0→1)?</b>
+    <div class="btnrow" data-q="q3"><button data-a="0">0.25</button><button data-a="1" data-why="P1 = 7/8, so α = 7/8 × 1/8 = 7/64.">7/64 ≈ 0.109</button><button data-a="0">3/16</button></div>
+    <div class="status" id="q3s">Choose an answer.</div></div>
+</section>
+</main>
+<footer>Suggested order: inverter → gate explorer → duality → activity and dynamic power → leakage → comparison with pass logic. Related pages: pass-transistor logic, transmission gate.</footer>
+
+<script>
+const $=id=>document.getElementById(id);
+const f2=(x,d=2)=>Number(x).toFixed(d);
+const HI=[197,122,26],LO=[21,107,120];
+const vcol=(v,vdd)=>{const t=Math.max(0,Math.min(1,v/vdd));return `rgb(${HI.map((h,i)=>Math.round(LO[i]+(h-LO[i])*t)).join(',')})`;};
+const lcol=v=>v?'var(--hi)':'var(--lo)';
+const pl=(pts,st='')=>`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" class="wire" style="${st}"/>`;
+const dot=(x,y,c='var(--wire)')=>`<circle cx="${x}" cy="${y}" r="5" style="fill:${c}"/>`;
+function pair(a,b,val){$(a).classList.toggle('active',val===0);$(b).classList.toggle('active',val===1);}
+function btns(id,opts,get,set){
+  const el=$(id);
+  el.innerHTML=opts.map(([v,t])=>`<button type="button" data-v="${v}">${t}</button>`).join('');
+  const sync=()=>el.querySelectorAll('button').forEach(b=>b.classList.toggle('active',String(get())===b.dataset.v));
+  el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;set(isNaN(b.dataset.v)?b.dataset.v:+b.dataset.v);sync();});
+  sync();return sync;
+}
+/* ---- global device settings ---- */
+const S={vdd:1.2,vth:0.35,body:1};
+const redraws=[];
+function redrawAll(){redraws.forEach(f=>f());}
+function bindSettings(){
+  const upd=()=>{S.vdd=+$('sVdd').value;S.vth=+$('sVth').value;S.body=$('sBody').checked?1:0;
+    $('sVddT').textContent=f2(S.vdd);$('sVthT').textContent=f2(S.vth);redrawAll();};
+  ['sVdd','sVth'].forEach(i=>$(i).addEventListener('input',upd));$('sBody').addEventListener('change',upd);
+  $('sVddT').textContent=f2(S.vdd);$('sVthT').textContent=f2(S.vth);
+}
+/* ---- device models (|Vtp| = Vtn = vth, gamma 0.4, 2phiF 0.7) ---- */
+const vtF=(vsb,vth,body)=>body?vth+0.4*(Math.sqrt(0.7+vsb)-Math.sqrt(0.7)):vth;
+const limN=(vdd,vth,body)=>{let l=Math.max(0,vdd-vth);for(let i=0;i<80;i++)l=Math.max(0,vdd-vtF(l,vth,body));return l;};
+const limP=(vdd,vth,body)=>{let l=Math.min(vdd,vth);for(let i=0;i<80;i++)l=Math.min(vdd,vtF(vdd-l,vth,body));return l;};
+/* ---- vertical MOSFET symbol: channel at x, drain/source wires at x+14 ---- */
+function tr(x,y,t,on,lc,name){
+  const c=on?'var(--good)':'var(--muted)';
+  let s=`<path d="M${x+14} ${y-18}H${x}V${y+18}H${x+14}" class="wire" style="stroke:${c};stroke-width:${on?7:3}"/>`;
+  s+=`<line x1="${x-8}" y1="${y-13}" x2="${x-8}" y2="${y+13}" class="wire" style="stroke-width:4"/>`;
+  if(t==='p')s+=`<circle cx="${x-13}" cy="${y}" r="5" style="fill:var(--card);stroke:var(--wire);stroke-width:3"/>${pl([[x-18,y],[x-28,y]],'stroke:'+lc)}`;
+  else s+=pl([[x-8,y],[x-28,y]],'stroke:'+lc);
+  if(name)s+=`<text x="${x-32}" y="${y+6}" text-anchor="end" class="label">${name}</text>`;
+  s+=`<text x="${x+24}" y="${y+5}" class="small" style="fill:${on?'var(--good)':'var(--muted)'};font-weight:700">${on?'ON':'OFF'}</text>`;
+  return s;
+}
+/* ---- horizontal pass transistor: signal wire along y=wy, terminals at cx-46 / cx+46, gate on top ---- */
+function mosH(cx,wy,type,on,gcol){
+  const c=on?'var(--good)':'var(--muted)',x1=cx-46,x2=cx+46,yc=wy-22;
+  let s=`<path d="M${x1} ${wy}V${yc}H${x2}V${wy}" class="wire" style="stroke:${c};stroke-width:${on?7:3}"/>`;
+  s+=`<line x1="${cx-36}" y1="${wy-36}" x2="${cx+36}" y2="${wy-36}" class="wire" style="stroke-width:5"/>`;
+  if(type==='p')s+=`<circle cx="${cx}" cy="${wy-43}" r="6" style="fill:var(--card);stroke:var(--wire);stroke-width:3"/>`+pl([[cx,wy-49],[cx,wy-70]],'stroke:'+gcol);
+  else s+=pl([[cx,wy-36],[cx,wy-70]],'stroke:'+gcol);
+  return s;
+}
+/* ---- transmission-gate symbol: wires attach at cx-34 / cx+34, NMOS control on top, PMOS (bubble) control below ---- */
+function tgSym(cx,wy,on,top,bot,topBar,botBar,gcolT,gcolB){
+  const c=on?'var(--good)':'var(--muted)';
+  return `<rect x="${cx-34}" y="${wy-24}" width="68" height="48" rx="8" style="fill:${on?'var(--good)':'var(--card)'};fill-opacity:${on?.16:1};stroke:${c};stroke-width:3;${on?'':'stroke-dasharray:6 4'}"/>`
+   +`<path d="M${cx-24} ${wy-14}L${cx} ${wy}L${cx-24} ${wy+14}Z M${cx+24} ${wy-14}L${cx} ${wy}L${cx+24} ${wy+14}Z" style="fill:${c};fill-opacity:.35;stroke:${c};stroke-width:2.5"/>`
+   +pl([[cx,wy-24],[cx,wy-44]],'stroke:'+(gcolT||c))+`<text x="${cx}" y="${wy-52}" text-anchor="middle" class="label">${top}${topBar?'\u0304':''}</text>`
+   +`<circle cx="${cx}" cy="${wy+30}" r="5" style="fill:var(--card);stroke:${c};stroke-width:2.5"/>`+pl([[cx,wy+35],[cx,wy+52]],'stroke:'+(gcolB||c))+`<text x="${cx}" y="${wy+74}" text-anchor="middle" class="label">${bot}${botBar?'\u0304':''}</text>`;
+}
+/* ---- inverter (triangle + bubble) ---- */
+const invSym=(x,y,c='var(--wire)')=>`<path d="M${x} ${y-20}V${y+20}L${x+36} ${y}Z" class="wire" style="fill:var(--card);stroke:${c};stroke-width:3.5"/><circle cx="${x+41}" cy="${y}" r="5" style="fill:var(--card);stroke:${c};stroke-width:3"/>`;
+const cap=(x,y,c,gy)=>pl([[x,y],[x,y+34]],'stroke:'+c)+`<line x1="${x-18}" y1="${y+34}" x2="${x+18}" y2="${y+34}" class="wire"/><line x1="${x-18}" y1="${y+46}" x2="${x+18}" y2="${y+46}" class="wire"/><rect x="${x-17}" y="${y+36}" width="34" height="9" style="fill:${c}"/>`+pl([[x,y+46],[x,gy]])+`<line x1="${x-14}" y1="${gy}" x2="${x+14}" y2="${gy}" class="wire"/><line x1="${x-8}" y1="${gy+6}" x2="${x+8}" y2="${gy+6}" class="wire"/><line x1="${x-3}" y1="${gy+12}" x2="${x+3}" y2="${gy+12}" class="wire"/>`;
+/* ---- signal name with optional overline ---- */
+const sig=(n,inv)=>`<tspan>${n}${inv?'\u0304':''}</tspan>`;
+/* ---- generic line chart ---- */
+function chart(series,xr,yr,o={}){
+  const W=o.W||560,H=o.H||270,m={l:48,r:14,t:16,b:44};
+  const X=x=>m.l+(x-xr[0])/(xr[1]-xr[0])*(W-m.l-m.r),Y=y=>H-m.b-(Math.max(yr[0],Math.min(yr[1],y))-yr[0])/(yr[1]-yr[0])*(H-m.t-m.b);
+  const yf=o.yf||(v=>+v.toFixed(2)),xf=o.xf||(v=>+v.toFixed(2));
+  let s=`<svg viewBox="0 0 ${W} ${H}" class="chart" role="img" aria-label="${o.aria||'chart'}">`;
+  for(let i=0;i<=4;i++){const yv=yr[0]+(yr[1]-yr[0])*i/4,xv=xr[0]+(xr[1]-xr[0])*i/4;
+    s+=`<line class="gl" x1="${m.l}" x2="${W-m.r}" y1="${Y(yv)}" y2="${Y(yv)}"/><text class="ct" x="${m.l-6}" y="${Y(yv)+4}" text-anchor="end">${yf(yv)}</text><text class="ct" x="${X(xv)}" y="${H-m.b+16}" text-anchor="middle">${xf(xv)}</text>`;}
+  s+=`<line class="ax" x1="${m.l}" y1="${H-m.b}" x2="${W-m.r}" y2="${H-m.b}"/><line class="ax" x1="${m.l}" y1="${m.t}" x2="${m.l}" y2="${H-m.b}"/>`;
+  if(o.xl)s+=`<text class="ct" x="${(m.l+W-m.r)/2}" y="${H-6}" text-anchor="middle">${o.xl}</text>`;
+  if(o.yl)s+=`<text class="ct" transform="translate(12 ${(m.t+H-m.b)/2}) rotate(-90)" text-anchor="middle">${o.yl}</text>`;
+  series.forEach(se=>{s+=`<polyline points="${se.pts.map(p=>X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join(' ')}" style="fill:none;stroke:${se.c};stroke-width:${se.w||3};${se.d?'stroke-dasharray:7 5;':''}stroke-linejoin:round"/>`;});
+  if(o.mark){s+=`<line x1="${X(o.mark.x)}" x2="${X(o.mark.x)}" y1="${m.t}" y2="${H-m.b}" style="stroke:var(--muted);stroke-dasharray:3 3"/>`;
+    o.mark.pts.forEach(p=>{s+=`<circle cx="${X(o.mark.x)}" cy="${Y(p.y)}" r="5.5" style="fill:${p.c};stroke:var(--card);stroke-width:1.5"/>`;});}
+  series.forEach((se,i)=>{const ly=m.t+14+i*16;s+=`<line x1="${m.l+10}" x2="${m.l+30}" y1="${ly-4}" y2="${ly-4}" style="stroke:${se.c};stroke-width:3;${se.d?'stroke-dasharray:5 3;':''}"/><text class="ct" x="${m.l+36}" y="${ly}" style="fill:var(--text)">${se.n}</text>`;});
+  return s+'</svg>';
+}
+/* ---- quiz ---- */
+function bindQuiz(){
+  document.querySelectorAll('[data-q]').forEach(group=>{
+    const out=$(group.getAttribute('data-q')+'s');
+    group.querySelectorAll('button').forEach(btn=>btn.addEventListener('click',()=>{
+      group.querySelectorAll('button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');
+      out.innerHTML=btn.getAttribute('data-a')==='1'?'<span class="good">Correct.</span> '+(btn.dataset.why||''):'<span class="warn">Not quite. Try again.</span>';
+    }));
+  });
+}
+const SETTINGS_HTML=`<section id="settings">
+  <h2>Device settings</h2>
+  <p style="margin-top:-6px;color:var(--muted)">These apply to every diagram on this page. Vtn and |Vtp| are taken equal.</p>
+  <div class="settings">
+    <div><label><b>VDD:</b> <span id="sVddT"></span> V</label><input id="sVdd" type="range" min="0.8" max="1.8" step="0.05" value="1.2"></div>
+    <div><label><b>Threshold Vth:</b> <span id="sVthT"></span> V</label><input id="sVth" type="range" min="0.15" max="0.60" step="0.05" value="0.35"></div>
+    <div class="chk"><input id="sBody" type="checkbox" checked><label for="sBody"><b>Include body effect</b> (Vth rises with source-to-body voltage)</label></div>
+  </div>
+</section>`;
+
+$('settingsHost').innerHTML=SETTINGS_HTML;bindSettings();
+
+/* ---------- generic gate model: pull-down tree, dual pull-up ---------- */
+const L_=i=>({l:i});
+const GATES={
+  INV:{ins:['A'],pdn:L_(0),expr:'Y = ¬A'},
+  NAND2:{ins:['A','B'],pdn:{s:[L_(0),L_(1)]},expr:'Y = ¬(A·B)'},
+  NAND3:{ins:['A','B','C'],pdn:{s:[L_(0),L_(1),L_(2)]},expr:'Y = ¬(A·B·C)'},
+  NOR2:{ins:['A','B'],pdn:{p:[L_(0),L_(1)]},expr:'Y = ¬(A+B)'},
+  NOR3:{ins:['A','B','C'],pdn:{p:[L_(0),L_(1),L_(2)]},expr:'Y = ¬(A+B+C)'},
+  AOI21:{ins:['A','B','C'],pdn:{p:[{s:[L_(0),L_(1)]},L_(2)]},expr:'Y = ¬(A·B + C)'},
+  OAI21:{ins:['A','B','C'],pdn:{s:[{p:[L_(0),L_(1)]},L_(2)]},expr:'Y = ¬((A+B)·C)'},
+  AOI22:{ins:['A','B','C','D'],pdn:{p:[{s:[L_(0),L_(1)]},{s:[L_(2),L_(3)]}]},expr:'Y = ¬(A·B + C·D)'}
+};
+const dual=n=>n.l!==undefined?n:(n.s?{p:n.s.map(dual)}:{s:n.p.map(dual)});
+const kids=n=>n.s||n.p;
+const ev=(n,v,t)=>n.l!==undefined?(t==='n'?v[n.l]===1:v[n.l]===0):(n.s?n.s.every(c=>ev(c,v,t)):n.p.some(c=>ev(c,v,t)));
+const gateOut=(g,v)=>ev(g.pdn,v,'n')?0:1;
+const CW=124,CH=80;
+function lay(n){
+  if(n.l!==undefined)return {w:CW,h:CH,cx:CW/2};
+  const ch=kids(n).map(lay);
+  if(n.s){const w=Math.max(...ch.map(c=>c.w));return {w,h:ch.reduce((a,c)=>a+c.h,0),cx:w/2,ch};}
+  let x=0;const cxs=ch.map(c=>{const cx=x+c.cx;x+=c.w;return cx;});
+  return {w:x,h:Math.max(...ch.map(c=>c.h)),cx:(cxs[0]+cxs[cxs.length-1])/2,ch,cxs};
+}
+function drawNet(n,L,x0,y0,t,v,names,col,active){
+  const on=ev(n,v,t),act=active&&on,wc=act?col:'var(--wire)',ws=act?'stroke-width:6':'stroke-width:4;opacity:.55';
+  const cx=x0+L.cx;
+  if(n.l!==undefined){
+    const yc=y0+CH/2,gv=v[n.l];
+    return pl([[cx,y0],[cx,yc-18]],'stroke:'+wc+';'+ws)+pl([[cx,yc+18],[cx,y0+CH]],'stroke:'+wc+';'+ws)+tr(cx-14,yc,t,on,lcol(gv),names[n.l]);
+  }
+  let s='';
+  if(n.s){
+    let y=y0;kids(n).forEach((c,i)=>{const cl=L.ch[i];s+=drawNet(c,cl,x0+L.cx-cl.cx,y,t,v,names,col,act);y+=cl.h;});
+    return s;
+  }
+  kids(n).forEach((c,i)=>{
+    const cl=L.ch[i],cxc=x0+L.cxs[i],cOn=ev(c,v,t),a=act&&cOn,cc=a?col:'var(--wire)',cs=a?'stroke-width:6':'stroke-width:4;opacity:.55';
+    let xs=x0;for(let j=0;j<i;j++)xs+=L.ch[j].w;
+    s+=drawNet(c,cl,xs,y0,t,v,names,col,act);
+    if(cl.h<L.h)s+=pl([[cxc,y0+cl.h],[cxc,y0+L.h]],'stroke:'+cc+';'+cs);
+  });
+  const xa=x0+L.cxs[0],xb=x0+L.cxs[L.cxs.length-1];
+  s+=pl([[xa,y0],[xb,y0]],'stroke:'+wc+';'+ws)+pl([[xa,y0+L.h],[xb,y0+L.h]],'stroke:'+wc+';'+ws);
+  L.cxs.forEach(c=>{s+=dot(x0+c,y0,wc)+dot(x0+c,y0+L.h,wc);});
+  return s;
+}
+function gateSvg(g,v,vbId){
+  const pun=dual(g.pdn),Lp=lay(pun),Ln=lay(g.pdn),W=Math.max(Lp.w,Ln.w),M=96;
+  const xP=M+(W-Lp.w)/2,xN=M+(W-Ln.w)/2,cxP=xP+Lp.cx,cxN=xN+Ln.cx;
+  const yRail=36,y0P=64,oy=y0P+Lp.h+34,y0N=oy+34,yG=y0N+Ln.h+30,H=yG+34,xOut=M+W+100;
+  const out=gateOut(g,v),pOn=ev(pun,v,'p'),nOn=ev(g.pdn,v,'n'),oc=lcol(out);
+  let o=`<line class="wire" x1="${M-30}" x2="${M+W+30}" y1="${yRail}" y2="${yRail}" style="stroke-width:6"/><text x="${M-38}" y="${yRail+6}" text-anchor="end" class="label">VDD</text>`;
+  o+=`<line class="wire" x1="${M-30}" x2="${M+W+30}" y1="${yG}" y2="${yG}" style="stroke-width:6"/><text x="${M-38}" y="${yG+6}" text-anchor="end" class="label">GND</text>`;
+  o+=pl([[cxP,yRail],[cxP,y0P]],'stroke:'+(pOn?'var(--hi)':'var(--wire)')+';stroke-width:'+(pOn?6:4)+(pOn?'':';opacity:.55'));
+  o+=drawNet(pun,Lp,xP,y0P,'p',v,g.ins,'var(--hi)',true);
+  o+=pl([[cxP,y0P+Lp.h],[cxP,oy]],'stroke:'+(pOn?'var(--hi)':'var(--wire)')+';stroke-width:'+(pOn?6:4)+(pOn?'':';opacity:.55'));
+  o+=drawNet(g.pdn,Ln,xN,y0N,'n',v,g.ins,'var(--lo)',true);
+  o+=pl([[cxN,oy],[cxN,y0N]],'stroke:'+(nOn?'var(--lo)':'var(--wire)')+';stroke-width:'+(nOn?6:4)+(nOn?'':';opacity:.55'));
+  o+=pl([[cxN,y0N+Ln.h],[cxN,yG]],'stroke:'+(nOn?'var(--lo)':'var(--wire)')+';stroke-width:'+(nOn?6:4)+(nOn?'':';opacity:.55'));
+  o+=pl([[Math.min(cxP,cxN),oy],[xOut,oy]],'stroke:'+oc)+dot(cxP,oy,oc)+(cxN!==cxP?dot(cxN,oy,oc):'');
+  o+=cap(xOut,oy,oc,yG-14)+`<text x="${xOut+26}" y="${oy+50}" class="small">CL</text>`;
+  o+=`<circle cx="${xOut+54}" cy="${oy}" r="0"/><text x="${xOut+14}" y="${oy-12}" class="label" style="font-weight:700">Y = ${out}</text>`;
+  return {svg:o,W:xOut+80,H,out,pOn,nOn};
+}
+
+/* ---------- 1. inverter VTC ---------- */
+function vtc(vin,vdd,vt,r){
+  const In=(vgs,vds)=>{const vov=vgs-vt;if(vov<=0||vds<=0)return 0;return vds<vov?vov*vds-vds*vds/2:vov*vov/2;};
+  const Ip=(vsg,vsd)=>r*In(vsg,vsd);
+  let lo=0,hi=vdd;for(let i=0;i<40;i++){const m=(lo+hi)/2;if(Ip(vdd-vin,vdd-m)>In(vin,m))lo=m;else hi=m;}
+  const vo=(lo+hi)/2;return {vo,i:200*In(vin,vo)};
+}
+function drawV(){
+  const {vdd,vth}=S,vi=$('vVin');vi.max=vdd;if(+vi.value>vdd)vi.value=vdd;
+  const v=+vi.value,r=+$('vR').value;$('vVinT').textContent=f2(v)+' V';$('vRT').textContent=f2(r,1)+'×';
+  const res=vtc(v,vdd,vth,r),pOnV=vdd-v>vth,nOnV=v>vth;
+  const g=gateSvg(GATES.INV,[v>vdd/2?1:0]);
+  // recolor output by analog value
+  $('vSvg').setAttribute('viewBox',`0 0 ${g.W} ${g.H}`);$('vSvg').innerHTML=g.svg;
+  const rows=[],A=[],B=[];let vm=0;
+  for(let i=0;i<=80;i++){const x=vdd*i/80,q=vtc(x,vdd,vth,r);A.push([x,q.vo]);B.push([x,q.i]);}
+  let lo=0,hi=vdd;for(let i=0;i<40;i++){const m=(lo+hi)/2;if(vtc(m,vdd,vth,r).vo>m)lo=m;else hi=m;}vm=(lo+hi)/2;
+  const imax=Math.max(...B.map(p=>p[1]),1);
+  const regN=!nOnV?'cutoff':(res.vo>v-vth?'saturation':'triode'),regP=!pOnV?'cutoff':((vdd-res.vo)>(vdd-v)-vth?'saturation':'triode');
+  $('vKpi').innerHTML=`<div><b>${f2(res.vo)} V</b><span>Vout at this Vin</span></div><div class="${res.i>0.5?'k-warn':'k-good'}"><b>${f2(res.i,1)} µA</b><span>Short-circuit current (indicative)</span></div><div><b>${f2(vm)} V</b><span>Switching threshold Vm</span></div>`;
+  $('vStatus').innerHTML=`<b>Vin = ${f2(v)} V.</b> NMOS: ${regN}. PMOS: ${regP}. ${res.i>0.5?'<span class="bad">Both conduct, so VDD leaks to GND.</span>':'<span class="good">One transistor is OFF, so there is almost no supply current.</span>'}`;
+  $('vChart1').innerHTML=chart([{n:'Vout',c:'var(--accent2)',pts:A},{n:'Vout = Vin',c:'var(--muted)',pts:A.map(p=>[p[0],p[0]]),d:1,w:2}],[0,vdd],[0,vdd],{xl:'Vin (V)',yl:'Vout (V)',aria:'Voltage transfer curve',mark:{x:v,pts:[{y:res.vo,c:'var(--accent2)'}]}});
+  $('vChart2').innerHTML=chart([{n:'Short-circuit current',c:'var(--bad)',pts:B}],[0,vdd],[0,imax*1.1],{xl:'Vin (V)',yl:'Isc (µA)',yf:v=>f2(v,1),aria:'Short-circuit current against input voltage',mark:{x:v,pts:[{y:res.i,c:'var(--bad)'}]}});
+}
+$('vVin').addEventListener('input',drawV);$('vR').addEventListener('input',drawV);
+
+/* ---------- 2. gate explorer ---------- */
+let gSel='NAND2',gV=[1,1,0,0];
+function drawG(){
+  const g=GATES[gSel],v=gV.slice(0,g.ins.length),r=gateSvg(g,v);
+  const sv=$('gSvg');sv.setAttribute('viewBox',`0 0 ${r.W} ${r.H}`);sv.innerHTML=r.svg;
+  $('gIn').innerHTML=g.ins.map((n,i)=>`<button data-i="${i}" class="${v[i]?'active':''}">${n} = ${v[i]}</button>`).join('');
+  $('gStatus').innerHTML=`<b>${g.expr}.</b> Inputs ${g.ins.map((n,i)=>n+'='+v[i]).join(', ')} → Y = ${r.out}. ${r.pOn?'The <b class="warn">pull-up</b> network conducts':'The <b style="color:var(--lo)">pull-down</b> network conducts'} and the other is OFF, so there is no static path from VDD to GND.`;
+  const n=g.ins.length;let h=`<table class="truth"><tr>${g.ins.map(x=>`<th>${x}</th>`).join('')}<th>Y</th></tr>`;
+  for(let k=0;k<(1<<n);k++){const vv=g.ins.map((_,j)=>(k>>(n-1-j))&1);const cur=vv.every((x,j)=>x===v[j]);h+=`<tr class="${cur?'highlight':''}">${vv.map(x=>`<td>${x}</td>`).join('')}<td>${gateOut(g,vv)}</td></tr>`;}
+  $('gTable').innerHTML=h+'</table>';
+  $('gKpi').innerHTML=`<div><b>${2*n}</b><span>Transistors (${n} PMOS + ${n} NMOS)</span></div><div><b>${n}</b><span>Inputs</span></div>`;
+  $('gExpr').textContent=g.expr;
+  drawA();drawLk();
+}
+btns('gSel',Object.keys(GATES).map(k=>[k,k]),()=>gSel,v=>{gSel=v;drawG();});
+$('gIn').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;gV[+b.dataset.i]^=1;drawG();});
+
+/* ---------- 4. activity ---------- */
+function p1of(g,p){const n=g.ins.length;let s=0;for(let k=0;k<(1<<n);k++){const v=g.ins.map((_,j)=>(k>>j)&1);let w=1;v.forEach(x=>{w*=x?p:1-p;});if(gateOut(g,v))s+=w;}return s;}
+function drawA(){
+  const g=GATES[gSel],p=+$('aP').value,C=+$('pC').value,f=+$('pF').value,{vdd}=S;
+  $('aName').textContent=gSel;$('aPT').textContent=f2(p);$('pCT').textContent=C+' fF';$('pFT').textContent=f+' MHz';
+  const P1=p1of(g,p),al=P1*(1-P1),pw=al*C*1e-15*vdd*vdd*f*1e6*1e6;
+  const cols={INV:'var(--text)',NAND2:'var(--lo)',NOR2:'var(--hi)',NAND3:'var(--accent)'};
+  const ser=['INV','NAND2','NOR2','NAND3'].map(k=>{const pts=[];for(let i=0;i<=45;i++){const x=0.05+0.9*i/45,q=p1of(GATES[k],x);pts.push([x,q*(1-q)]);}return {n:k,c:cols[k],pts,w:k===gSel?5:2.5};});
+  if(!cols[gSel]){const pts=[];for(let i=0;i<=45;i++){const x=0.05+0.9*i/45,q=p1of(g,x);pts.push([x,q*(1-q)]);}ser.push({n:gSel,c:'var(--good)',pts,w:5});}
+  $('aChart').innerHTML=chart(ser,[0.05,0.95],[0,0.3],{xl:'input probability p',yl:'α(0→1)',aria:'Switching activity against input probability',mark:{x:p,pts:[{y:al,c:'var(--wire)'}]}});
+  $('aKpi').innerHTML=`<div><b>${f2(P1,3)}</b><span>P1, output is 1 (${gSel})</span></div><div class="k-good"><b>${f2(al,3)}</b><span>α(0→1)</span></div><div><b>${f2(pw,2)} µW</b><span>Dynamic power at VDD = ${f2(vdd)} V</span></div>`;
+  const alv=al*C*1e-15*f*1e6*1e6;
+  const bars=[0.6,0.8,1.0,1.2,Math.max(1.2,vdd)].filter((x,i,a)=>a.indexOf(x)===i).sort((a,b)=>a-b);
+  $('pBars').innerHTML=`<p style="margin:10px 0 4px"><b>Same gate at other supplies</b></p>`+bars.map(x=>{const q=alv*x*x;return `<div class="brow"><span>VDD = ${f2(x)} V</span><div class="meter"><div style="width:${100*q/(alv*bars[bars.length-1]**2)}%"></div></div><output>${f2(q,2)} µW</output></div>`;}).join('');
+}
+['aP','pC','pF'].forEach(i=>$(i).addEventListener('input',drawA));
+
+/* ---------- 5. leakage ---------- */
+function lk(n,v,t,Sx){
+  if(n.l!==undefined)return 1;
+  if(n.p)return n.p.reduce((a,c)=>a+(ev(c,v,t)?0:lk(c,v,t,Sx)),0);
+  const offs=n.s.filter(c=>!ev(c,v,t));const m=Math.min(...offs.map(c=>lk(c,v,t,Sx)));return m/Math.pow(Sx,offs.length-1);
+}
+function drawLk(){
+  const g=GATES[gSel],Sx=+$('lS').value,n=g.ins.length;$('lST').textContent=Sx+'×';
+  const pun=dual(g.pdn),rows=[];
+  for(let k=0;k<(1<<n);k++){const v=g.ins.map((_,j)=>(k>>(n-1-j))&1);const L=ev(g.pdn,v,'n')?lk(pun,v,'p',Sx):lk(g.pdn,v,'n',Sx);rows.push({v,L});}
+  const mx=Math.max(...rows.map(r=>r.L)),mn=Math.min(...rows.map(r=>r.L)),cur=gV.slice(0,n);
+  $('lBars').innerHTML=rows.map(r=>{const is=r.v.every((x,j)=>x===cur[j]);return `<div class="brow"><span>${g.ins.map((x,j)=>x+'='+r.v[j]).join(' ')}${is?' (now)':''}</span><div class="meter"><div style="width:${100*r.L/mx}%;background:${r.L===mn&&mn<mx?'var(--good)':'var(--accent2)'}"></div></div><output>${f2(r.L,2)}× Ioff</output></div>`;}).join('');
+  const best=rows.filter(r=>r.L===mn).map(r=>g.ins.map((x,j)=>x+'='+r.v[j]).join(', '));
+  $('lStatus').innerHTML=mn<mx?`<b>Lowest leakage</b> (${f2(mn,2)}× Ioff, against ${f2(mx,2)}× at worst): ${best.slice(0,2).join(' or ')}. Idle blocks can be parked in such a vector.`:`<b>${gSel}</b> has the same leakage for every input, so there is no vector to exploit.`;
+}
+$('lS').addEventListener('input',drawLk);
+
+redraws.push(drawV,drawG);
+bindQuiz();redrawAll();
+</script>
+</body>
+</html>

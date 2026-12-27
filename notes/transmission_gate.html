@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Transmission Gate — Interactive Teaching Page</title>
+<style>
+:root{
+  --bg:#f7f7f4;--card:#ffffff;--text:#18212b;--muted:#5b6672;--line:#d8dde3;
+  --accent:#c65a16;--accent2:#156b78;--good:#26734d;--warn:#a05400;--soft:#fff2e9;
+  --hi:#c57a1a;--lo:#156b78;--bad:#b3261e;--wire:#222;--svgbg:#fcfcfb;--chip:#f3f5f7;--thbg:#f1e4d8;--hl:#fff4d9;--status:#f2f6f7;--btn:#aeb6bf;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--bg:#10171e;--card:#18222c;--text:#e8edf2;--muted:#9aa8b6;--line:#2c3946;--accent:#f08a4b;--accent2:#4fb3c2;--good:#5fd19a;--warn:#e3a045;--soft:#2a2118;--hi:#e3a045;--lo:#4fb3c2;--bad:#ff7b72;--wire:#cfd8e0;--svgbg:#131c25;--chip:#202c38;--thbg:#2b2a2a;--hl:#3a3320;--status:#1f2b36;--btn:#3b4b5b}
+}
+:root[data-theme="dark"]{--bg:#10171e;--card:#18222c;--text:#e8edf2;--muted:#9aa8b6;--line:#2c3946;--accent:#f08a4b;--accent2:#4fb3c2;--good:#5fd19a;--warn:#e3a045;--soft:#2a2118;--hi:#e3a045;--lo:#4fb3c2;--bad:#ff7b72;--wire:#cfd8e0;--svgbg:#131c25;--chip:#202c38;--thbg:#2b2a2a;--hl:#3a3320;--status:#1f2b36;--btn:#3b4b5b}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.55}
+header{padding:30px 20px;background:var(--card);border-bottom:1px solid var(--line)}
+header .wrap,main{max-width:1100px;margin:auto}
+h1{margin:0 0 6px;font-size:clamp(28px,4vw,46px)}
+h2{margin:0 0 14px;font-size:clamp(22px,3vw,32px)}
+h3{margin:0 0 8px}
+.lead{color:var(--muted);font-size:1.08rem;max-width:80ch}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+nav a{padding:8px 12px;border:1px solid var(--line);border-radius:999px;text-decoration:none;color:var(--text);background:var(--card)}
+nav a:hover{border-color:var(--accent)}
+main{padding:22px 18px 50px}
+section{margin:22px 0;padding:22px;background:var(--card);border:1px solid var(--line);border-radius:16px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:760px){.grid,.three{grid-template-columns:1fr}}
+.panel{padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.callout{padding:14px 16px;border-left:5px solid var(--accent);background:var(--soft);border-radius:10px}
+.formula{font-size:1.2rem;font-weight:700;padding:10px 12px;background:var(--chip);border-radius:10px;display:inline-block}
+button,select,input{font:inherit;color:inherit}
+button{min-height:44px;padding:9px 14px;border-radius:10px;border:1px solid var(--btn);background:var(--card);cursor:pointer}
+button.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+button:hover{filter:brightness(.97)}
+:focus-visible{outline:3px solid var(--accent2);outline-offset:2px}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.status{padding:10px 12px;border-radius:10px;background:var(--status);min-height:46px}
+.good{color:var(--good);font-weight:700}.warn{color:var(--warn);font-weight:700}.bad{color:var(--bad);font-weight:700}
+svg{width:100%;height:auto;background:var(--svgbg);border:1px solid var(--line);border-radius:12px}
+.wire{stroke:var(--wire);stroke-width:4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.label{font-size:20px;fill:var(--text)}
+.small{font-size:15px;fill:var(--muted)}
+.lamp{stroke:var(--wire);stroke-width:2}
+table{border-collapse:collapse;width:100%;overflow:hidden;border-radius:12px}
+th,td{border:1px solid var(--line);padding:9px;text-align:center}
+th{background:var(--thbg)}
+tr.highlight td{background:var(--hl)}
+.truth td:first-child,.truth td:nth-child(2){font-weight:700}
+.lesson-step{display:flex;gap:12px;align-items:flex-start;margin:10px 0}
+.num{min-width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:#fff;font-weight:800}
+input[type=range]{width:100%;accent-color:var(--accent)}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}
+.meter{height:14px;background:var(--line);border-radius:999px;overflow:hidden}
+.meter>div{height:100%;background:var(--accent2);width:50%}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;color:var(--muted);margin-top:8px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+.quizQ{margin:14px 0;padding:14px;border:1px solid var(--line);border-radius:12px}
+.row{display:grid;grid-template-columns:minmax(120px,170px) 1fr 76px;gap:10px;align-items:center;margin:8px 0}
+.row output{font-variant-numeric:tabular-nums;text-align:right;color:var(--muted)}
+.chk{display:flex;gap:10px;align-items:center;margin:8px 0}
+.brow{display:grid;grid-template-columns:minmax(130px,200px) 1fr 92px;gap:10px;align-items:center;margin:8px 0;font-size:.95rem}
+.brow output{font-variant-numeric:tabular-nums;text-align:right}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+.kpis div{padding:8px 12px;border-left:4px solid var(--line);background:var(--chip);border-radius:6px}
+.kpis b{display:block;font-size:1.3rem;font-variant-numeric:tabular-nums}
+.kpis span{font-size:.85rem;color:var(--muted)}
+.kpis .k-warn{border-color:var(--bad)}.kpis .k-warn b{color:var(--bad)}
+.kpis .k-good{border-color:var(--good)}
+.chart{background:var(--svgbg)}
+.gl{stroke:var(--line);stroke-width:1;fill:none}
+.ax{stroke:var(--muted);stroke-width:1.3;fill:none}
+.ct{fill:var(--muted);font-size:11px}
+.badge{cursor:pointer}
+sub,sup{line-height:0}
+footer{max-width:1100px;margin:0 auto;padding:0 18px 40px;color:var(--muted)}
+.settings{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:6px 28px;align-items:start}
+
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>The Transmission Gate</h1>
+    <p class="lead">An NMOS and a PMOS in parallel make a bidirectional switch that passes both logic levels at full strength. Sweep the input, toggle the clock, and compare the cost with a single pass transistor.</p>
+    <nav>
+      <a href="#why">Why parallel</a><a href="#circuit">Circuit and symbol</a><a href="#ron">On-resistance</a>
+      <a href="#logic">TG logic</a><a href="#latch">As a latch switch</a><a href="#power">Clock load</a><a href="#quiz">Quiz</a>
+    </nav>
+  </div>
+</header>
+<main>
+<div id="settingsHost"></div>
+
+<section id="why">
+  <h2>1. Why Put NMOS and PMOS in Parallel?</h2>
+  <div class="grid">
+    <div class="panel">
+      <h3>Sweep the input voltage</h3>
+      <p>All three switches are ON. Drag Vin from 0 to VDD and compare what each one delivers to the output.</p>
+      <div class="row"><label for="tVin">Vin</label><input id="tVin" type="range" min="0" max="1.2" step="0.01" value="1.2"><output id="tVinT"></output></div>
+      <div class="btnrow"><button id="tV0">Vin = 0</button><button id="tVH" class="active">Vin = VDD</button></div>
+      <div id="whyBars"></div>
+      <div id="whyStatus" class="status" aria-live="polite" style="margin-top:8px"></div>
+    </div>
+    <div>
+      <h3>Transfer curves</h3>
+      <div id="whyChart"></div>
+      <div class="callout" style="margin-top:12px">NMOS clips the top at VDD − Vtn. PMOS clips the bottom at |Vtp|. In parallel, whichever device is stronger takes over, so the output follows Vin everywhere.</div>
+    </div>
+  </div>
+</section>
+
+<section id="circuit">
+  <h2>2. The Circuit and the Symbol</h2>
+  <div class="grid">
+    <div class="panel">
+      <h3>Interactive transmission gate</h3>
+      <p>The NMOS gate gets φ and the PMOS gate gets φ̄ (the bubble). Both turn ON together when φ = 1.</p>
+      <div class="btnrow"><button id="cD0" class="active">D = 0</button><button id="cD1">D = 1</button><button id="cC0" class="active">φ = 0</button><button id="cC1">φ = 1</button></div>
+      <svg id="cSvg" viewBox="0 0 820 400" aria-label="Transmission gate circuit"></svg>
+      <div id="cStatus" class="status" aria-live="polite" style="margin-top:8px"></div>
+    </div>
+    <div>
+      <h3>Standard symbol</h3>
+      <svg id="cSym" viewBox="0 0 420 230" aria-label="Transmission gate symbol"></svg>
+      <p style="margin-top:10px">Top terminal drives the NMOS. The bubble terminal drives the PMOS. Open means the path conducts.</p>
+      <table>
+        <tr><th>Feature</th><th>NMOS pass</th><th>Transmission gate</th></tr>
+        <tr><td>Transistors</td><td>1</td><td>2</td></tr>
+        <tr><td>Control signals</td><td>φ</td><td>φ and φ̄</td></tr>
+        <tr><td>Logic 0</td><td class="good">Strong</td><td class="good">Strong</td></tr>
+        <tr><td>Logic 1</td><td class="warn">Weak</td><td class="good">Strong</td></tr>
+        <tr><td>Direction</td><td>Both</td><td>Both</td></tr>
+        <tr><td>Clock capacitance</td><td class="good">Lower</td><td class="warn">Higher</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="ron">
+  <h2>3. Why the On-Resistance Stays Flat</h2>
+  <div class="grid">
+    <div class="panel">
+      <h3>Conductance against input voltage</h3>
+      <p>Conductance is 1/R, using a simple linear-region model with equal device strength. Move Vin in section 1 to place the marker.</p>
+      <div id="ronChart"></div>
+    </div>
+    <div>
+      <h3>Reading the curve</h3>
+      <div class="kpis" id="ronKpi"></div>
+      <p>Near 0 V the NMOS conducts well and the PMOS is OFF. Near VDD the PMOS conducts well and the NMOS is OFF. In the middle both contribute.</p>
+      <div class="callout">The sum stays fairly flat, so delay depends much less on the data value. With a single NMOS, a rising 1 gets slower and slower as it approaches VDD − Vtn.</div>
+    </div>
+  </div>
+</section>
+
+<section id="logic">
+  <h2>4. Logic Built from Transmission Gates</h2>
+  <div class="panel">
+    <h3>Two transmission gates, one output</h3>
+    <p>Exactly one gate is open for every input combination. Unlike NMOS-only pass logic, a 1 reaches Y at full VDD.</p>
+    <div class="btnrow" id="tlSel"></div>
+    <div class="btnrow" id="tlIn"></div>
+    <svg id="tlSvg" viewBox="0 0 860 460" aria-label="Transmission-gate logic"></svg>
+    <div id="tlStatus" class="status" aria-live="polite" style="margin-top:8px"></div>
+  </div>
+  <div class="grid" style="margin-top:18px">
+    <div><h3>Truth table</h3><div id="tlTable"></div></div>
+    <div>
+      <h3>Transistor count (circuits as drawn)</h3>
+      <table>
+        <tr><th>Function</th><th>Switches</th><th>Inverters</th><th>Total</th></tr>
+        <tr><td>2:1 MUX</td><td>4</td><td>2 (S̄)</td><td>6</td></tr>
+        <tr><td>XOR2 / XNOR2</td><td>4</td><td>4 (Ā, B̄)</td><td>8</td></tr>
+      </table>
+      <div class="callout" style="margin-top:12px">Every select signal needs its complement. Generating φ̄ or S̄ costs an inverter, and that inverter switches too.</div>
+    </div>
+  </div>
+</section>
+
+<section id="latch">
+  <h2>5. The Transmission Gate as a Latch Input Switch</h2>
+  <div class="grid">
+    <div class="panel">
+      <h3>Static latch from two TGs and two inverters</h3>
+      <p>With φ = 1 the input gate is open and Q follows D. With φ = 0 the input gate closes and the feedback gate opens, so the inverter loop holds the value.</p>
+      <div class="btnrow"><button id="lD0" class="active">D = 0</button><button id="lD1">D = 1</button><button id="lC0" class="active">φ = 0 (HOLD)</button><button id="lC1">φ = 1 (TRANSPARENT)</button></div>
+      <svg id="lSvg" viewBox="0 0 860 330" aria-label="Transmission gate latch"></svg>
+      <div id="lStatus" class="status" aria-live="polite" style="margin-top:8px"></div>
+    </div>
+    <div>
+      <h3>Latch state table</h3>
+      <table id="lTable">
+        <tr><th>φ</th><th>D</th><th>Operation</th><th>Q(next)</th></tr>
+        <tr id="lr0"><td>0</td><td>X</td><td>Hold</td><td>Q(previous)</td></tr>
+        <tr id="lr1"><td>1</td><td>0</td><td>Transparent</td><td>0</td></tr>
+        <tr id="lr2"><td>1</td><td>1</td><td>Transparent</td><td>1</td></tr>
+      </table>
+      <p class="formula" style="margin-top:12px">φ = 1 → accept data &nbsp;|&nbsp; φ = 0 → remember</p>
+      <div class="callout">The feedback gate matters. Without it the node is dynamic and only a capacitor holds the value. With it, the inverters regenerate the level and the latch is static.</div>
+    </div>
+  </div>
+</section>
+
+<section id="power">
+  <h2>6. Clock Load and Low Power</h2>
+  <div class="grid">
+    <div class="panel">
+      <h3>Clock power of a flip-flop bank</h3>
+      <p>Master-slave flip-flop, two latches each. Each clocked transistor adds one gate capacitance to the clock net.</p>
+      <div class="row"><label for="kN">Flip-flops N</label><input id="kN" type="range" min="100" max="5000" step="100" value="1000"><output id="kNT"></output></div>
+      <div class="row"><label for="kC">Gate cap per device</label><input id="kC" type="range" min="0.5" max="5" step="0.1" value="1"><output id="kCT"></output></div>
+      <div class="row"><label for="kF">Clock f</label><input id="kF" type="range" min="100" max="2000" step="50" value="500"><output id="kFT"></output></div>
+      <div class="chk"><input id="kInv" type="checkbox" checked><label for="kInv">Count the local φ̄ inverter (2 gate loads per latch)</label></div>
+      <div id="kBars"></div>
+    </div>
+    <div>
+      <h3>Clocked devices per flip-flop</h3>
+      <table>
+        <tr><th>Style</th><th>Per latch</th><th>Per flip-flop</th></tr>
+        <tr><td>NMOS pass, dynamic</td><td>1</td><td>2</td></tr>
+        <tr><td>TG, dynamic</td><td>2</td><td>4</td></tr>
+        <tr><td>TG, static with feedback gate</td><td>4</td><td>8</td></tr>
+      </table>
+      <p class="formula" style="margin-top:12px">P<sub>clk</sub> = N · n<sub>dev</sub> · C<sub>g</sub> · V<sub>DD</sub><sup>2</sup> · f</p>
+      <div class="callout"><b>The trade-off.</b> A single NMOS pass device has the lightest clock load but a degraded 1. A dynamic TG gives full swing at twice the clock capacitance. A static TG latch is the most robust and carries the most clock load, which is why clock gating and multi-bit flip-flops matter.</div>
+    </div>
+  </div>
+</section>
+
+<section id="quiz">
+  <h2>7. Quick Check</h2>
+  <div class="quizQ"><b>Q1. When φ = 1, which devices of a transmission gate conduct?</b>
+    <div class="btnrow" data-q="q1"><button data-a="0">NMOS only</button><button data-a="1" data-why="NMOS sees φ = 1 and PMOS sees φ̄ = 0.">Both NMOS and PMOS</button><button data-a="0">PMOS only</button></div>
+    <div class="status" id="q1s">Choose an answer.</div></div>
+  <div class="quizQ"><b>Q2. What is the main cost of a transmission gate against one NMOS pass transistor?</b>
+    <div class="btnrow" data-q="q2"><button data-a="0">It cannot pass a 0</button><button data-a="1" data-why="Two devices and two complementary control signals.">More clock capacitance and a complementary control</button><button data-a="0">It only works one way</button></div>
+    <div class="status" id="q2s">Choose an answer.</div></div>
+  <div class="quizQ"><b>Q3. A static TG master-slave flip-flop has how many clocked transistors?</b>
+    <div class="btnrow" data-q="q3"><button data-a="0">2</button><button data-a="0">4</button><button data-a="1" data-why="Four gates (input and feedback in each latch), two devices each.">8</button></div>
+    <div class="status" id="q3s">Choose an answer.</div></div>
+</section>
+</main>
+<footer>Suggested order: why parallel → symbol → on-resistance → TG logic → latch switch → clock load. Related pages: pass-transistor logic, CMOS logic.</footer>
+
+<script>
+const $=id=>document.getElementById(id);
+const f2=(x,d=2)=>Number(x).toFixed(d);
+const HI=[197,122,26],LO=[21,107,120];
+const vcol=(v,vdd)=>{const t=Math.max(0,Math.min(1,v/vdd));return `rgb(${HI.map((h,i)=>Math.round(LO[i]+(h-LO[i])*t)).join(',')})`;};
+const lcol=v=>v?'var(--hi)':'var(--lo)';
+const pl=(pts,st='')=>`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" class="wire" style="${st}"/>`;
+const dot=(x,y,c='var(--wire)')=>`<circle cx="${x}" cy="${y}" r="5" style="fill:${c}"/>`;
+function pair(a,b,val){$(a).classList.toggle('active',val===0);$(b).classList.toggle('active',val===1);}
+function btns(id,opts,get,set){
+  const el=$(id);
+  el.innerHTML=opts.map(([v,t])=>`<button type="button" data-v="${v}">${t}</button>`).join('');
+  const sync=()=>el.querySelectorAll('button').forEach(b=>b.classList.toggle('active',String(get())===b.dataset.v));
+  el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;set(isNaN(b.dataset.v)?b.dataset.v:+b.dataset.v);sync();});
+  sync();return sync;
+}
+/* ---- global device settings ---- */
+const S={vdd:1.2,vth:0.35,body:1};
+const redraws=[];
+function redrawAll(){redraws.forEach(f=>f());}
+function bindSettings(){
+  const upd=()=>{S.vdd=+$('sVdd').value;S.vth=+$('sVth').value;S.body=$('sBody').checked?1:0;
+    $('sVddT').textContent=f2(S.vdd);$('sVthT').textContent=f2(S.vth);redrawAll();};
+  ['sVdd','sVth'].forEach(i=>$(i).addEventListener('input',upd));$('sBody').addEventListener('change',upd);
+  $('sVddT').textContent=f2(S.vdd);$('sVthT').textContent=f2(S.vth);
+}
+/* ---- device models (|Vtp| = Vtn = vth, gamma 0.4, 2phiF 0.7) ---- */
+const vtF=(vsb,vth,body)=>body?vth+0.4*(Math.sqrt(0.7+vsb)-Math.sqrt(0.7)):vth;
+const limN=(vdd,vth,body)=>{let l=Math.max(0,vdd-vth);for(let i=0;i<80;i++)l=Math.max(0,vdd-vtF(l,vth,body));return l;};
+const limP=(vdd,vth,body)=>{let l=Math.min(vdd,vth);for(let i=0;i<80;i++)l=Math.min(vdd,vtF(vdd-l,vth,body));return l;};
+/* ---- vertical MOSFET symbol: channel at x, drain/source wires at x+14 ---- */
+function tr(x,y,t,on,lc,name){
+  const c=on?'var(--good)':'var(--muted)';
+  let s=`<path d="M${x+14} ${y-18}H${x}V${y+18}H${x+14}" class="wire" style="stroke:${c};stroke-width:${on?7:3}"/>`;
+  s+=`<line x1="${x-8}" y1="${y-13}" x2="${x-8}" y2="${y+13}" class="wire" style="stroke-width:4"/>`;
+  if(t==='p')s+=`<circle cx="${x-13}" cy="${y}" r="5" style="fill:var(--card);stroke:var(--wire);stroke-width:3"/>${pl([[x-18,y],[x-28,y]],'stroke:'+lc)}`;
+  else s+=pl([[x-8,y],[x-28,y]],'stroke:'+lc);
+  if(name)s+=`<text x="${x-32}" y="${y+6}" text-anchor="end" class="label">${name}</text>`;
+  s+=`<text x="${x+24}" y="${y+5}" class="small" style="fill:${on?'var(--good)':'var(--muted)'};font-weight:700">${on?'ON':'OFF'}</text>`;
+  return s;
+}
+/* ---- horizontal pass transistor: signal wire along y=wy, terminals at cx-46 / cx+46, gate on top ---- */
+function mosH(cx,wy,type,on,gcol){
+  const c=on?'var(--good)':'var(--muted)',x1=cx-46,x2=cx+46,yc=wy-22;
+  let s=`<path d="M${x1} ${wy}V${yc}H${x2}V${wy}" class="wire" style="stroke:${c};stroke-width:${on?7:3}"/>`;
+  s+=`<line x1="${cx-36}" y1="${wy-36}" x2="${cx+36}" y2="${wy-36}" class="wire" style="stroke-width:5"/>`;
+  if(type==='p')s+=`<circle cx="${cx}" cy="${wy-43}" r="6" style="fill:var(--card);stroke:var(--wire);stroke-width:3"/>`+pl([[cx,wy-49],[cx,wy-70]],'stroke:'+gcol);
+  else s+=pl([[cx,wy-36],[cx,wy-70]],'stroke:'+gcol);
+  return s;
+}
+/* ---- transmission-gate symbol: wires attach at cx-34 / cx+34, NMOS control on top, PMOS (bubble) control below ---- */
+function tgSym(cx,wy,on,top,bot,topBar,botBar,gcolT,gcolB){
+  const c=on?'var(--good)':'var(--muted)';
+  return `<rect x="${cx-34}" y="${wy-24}" width="68" height="48" rx="8" style="fill:${on?'var(--good)':'var(--card)'};fill-opacity:${on?.16:1};stroke:${c};stroke-width:3;${on?'':'stroke-dasharray:6 4'}"/>`
+   +`<path d="M${cx-24} ${wy-14}L${cx} ${wy}L${cx-24} ${wy+14}Z M${cx+24} ${wy-14}L${cx} ${wy}L${cx+24} ${wy+14}Z" style="fill:${c};fill-opacity:.35;stroke:${c};stroke-width:2.5"/>`
+   +pl([[cx,wy-24],[cx,wy-44]],'stroke:'+(gcolT||c))+`<text x="${cx}" y="${wy-52}" text-anchor="middle" class="label">${top}${topBar?'\u0304':''}</text>`
+   +`<circle cx="${cx}" cy="${wy+30}" r="5" style="fill:var(--card);stroke:${c};stroke-width:2.5"/>`+pl([[cx,wy+35],[cx,wy+52]],'stroke:'+(gcolB||c))+`<text x="${cx}" y="${wy+74}" text-anchor="middle" class="label">${bot}${botBar?'\u0304':''}</text>`;
+}
+/* ---- inverter (triangle + bubble) ---- */
+const invSym=(x,y,c='var(--wire)')=>`<path d="M${x} ${y-20}V${y+20}L${x+36} ${y}Z" class="wire" style="fill:var(--card);stroke:${c};stroke-width:3.5"/><circle cx="${x+41}" cy="${y}" r="5" style="fill:var(--card);stroke:${c};stroke-width:3"/>`;
+const cap=(x,y,c,gy)=>pl([[x,y],[x,y+34]],'stroke:'+c)+`<line x1="${x-18}" y1="${y+34}" x2="${x+18}" y2="${y+34}" class="wire"/><line x1="${x-18}" y1="${y+46}" x2="${x+18}" y2="${y+46}" class="wire"/><rect x="${x-17}" y="${y+36}" width="34" height="9" style="fill:${c}"/>`+pl([[x,y+46],[x,gy]])+`<line x1="${x-14}" y1="${gy}" x2="${x+14}" y2="${gy}" class="wire"/><line x1="${x-8}" y1="${gy+6}" x2="${x+8}" y2="${gy+6}" class="wire"/><line x1="${x-3}" y1="${gy+12}" x2="${x+3}" y2="${gy+12}" class="wire"/>`;
+/* ---- signal name with optional overline ---- */
+const sig=(n,inv)=>`<tspan>${n}${inv?'\u0304':''}</tspan>`;
+/* ---- generic line chart ---- */
+function chart(series,xr,yr,o={}){
+  const W=o.W||560,H=o.H||270,m={l:48,r:14,t:16,b:44};
+  const X=x=>m.l+(x-xr[0])/(xr[1]-xr[0])*(W-m.l-m.r),Y=y=>H-m.b-(Math.max(yr[0],Math.min(yr[1],y))-yr[0])/(yr[1]-yr[0])*(H-m.t-m.b);
+  const yf=o.yf||(v=>+v.toFixed(2)),xf=o.xf||(v=>+v.toFixed(2));
+  let s=`<svg viewBox="0 0 ${W} ${H}" class="chart" role="img" aria-label="${o.aria||'chart'}">`;
+  for(let i=0;i<=4;i++){const yv=yr[0]+(yr[1]-yr[0])*i/4,xv=xr[0]+(xr[1]-xr[0])*i/4;
+    s+=`<line class="gl" x1="${m.l}" x2="${W-m.r}" y1="${Y(yv)}" y2="${Y(yv)}"/><text class="ct" x="${m.l-6}" y="${Y(yv)+4}" text-anchor="end">${yf(yv)}</text><text class="ct" x="${X(xv)}" y="${H-m.b+16}" text-anchor="middle">${xf(xv)}</text>`;}
+  s+=`<line class="ax" x1="${m.l}" y1="${H-m.b}" x2="${W-m.r}" y2="${H-m.b}"/><line class="ax" x1="${m.l}" y1="${m.t}" x2="${m.l}" y2="${H-m.b}"/>`;
+  if(o.xl)s+=`<text class="ct" x="${(m.l+W-m.r)/2}" y="${H-6}" text-anchor="middle">${o.xl}</text>`;
+  if(o.yl)s+=`<text class="ct" transform="translate(12 ${(m.t+H-m.b)/2}) rotate(-90)" text-anchor="middle">${o.yl}</text>`;
+  series.forEach(se=>{s+=`<polyline points="${se.pts.map(p=>X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join(' ')}" style="fill:none;stroke:${se.c};stroke-width:${se.w||3};${se.d?'stroke-dasharray:7 5;':''}stroke-linejoin:round"/>`;});
+  if(o.mark){s+=`<line x1="${X(o.mark.x)}" x2="${X(o.mark.x)}" y1="${m.t}" y2="${H-m.b}" style="stroke:var(--muted);stroke-dasharray:3 3"/>`;
+    o.mark.pts.forEach(p=>{s+=`<circle cx="${X(o.mark.x)}" cy="${Y(p.y)}" r="5.5" style="fill:${p.c};stroke:var(--card);stroke-width:1.5"/>`;});}
+  series.forEach((se,i)=>{const ly=m.t+14+i*16;s+=`<line x1="${m.l+10}" x2="${m.l+30}" y1="${ly-4}" y2="${ly-4}" style="stroke:${se.c};stroke-width:3;${se.d?'stroke-dasharray:5 3;':''}"/><text class="ct" x="${m.l+36}" y="${ly}" style="fill:var(--text)">${se.n}</text>`;});
+  return s+'</svg>';
+}
+/* ---- quiz ---- */
+function bindQuiz(){
+  document.querySelectorAll('[data-q]').forEach(group=>{
+    const out=$(group.getAttribute('data-q')+'s');
+    group.querySelectorAll('button').forEach(btn=>btn.addEventListener('click',()=>{
+      group.querySelectorAll('button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');
+      out.innerHTML=btn.getAttribute('data-a')==='1'?'<span class="good">Correct.</span> '+(btn.dataset.why||''):'<span class="warn">Not quite. Try again.</span>';
+    }));
+  });
+}
+const SETTINGS_HTML=`<section id="settings">
+  <h2>Device settings</h2>
+  <p style="margin-top:-6px;color:var(--muted)">These apply to every diagram on this page. Vtn and |Vtp| are taken equal.</p>
+  <div class="settings">
+    <div><label><b>VDD:</b> <span id="sVddT"></span> V</label><input id="sVdd" type="range" min="0.8" max="1.8" step="0.05" value="1.2"></div>
+    <div><label><b>Threshold Vth:</b> <span id="sVthT"></span> V</label><input id="sVth" type="range" min="0.15" max="0.60" step="0.05" value="0.35"></div>
+    <div class="chk"><input id="sBody" type="checkbox" checked><label for="sBody"><b>Include body effect</b> (Vth rises with source-to-body voltage)</label></div>
+  </div>
+</section>`;
+
+$('settingsHost').innerHTML=SETTINGS_HTML;bindSettings();
+
+/* ---------- 1. sweep ---------- */
+function drawWhy(){
+  const {vdd,vth,body}=S,vi=$('tVin');vi.max=vdd;if(+vi.value>vdd)vi.value=vdd;
+  const v=+vi.value,lN=limN(vdd,vth,body),lP=limP(vdd,vth,body);
+  $('tVinT').textContent=f2(v)+' V';
+  const outN=Math.min(v,lN),outP=Math.max(v,lP),outT=v;
+  const row=(n,o,good)=>`<div class="brow"><span><b>${n}</b></span><div class="meter"><div style="width:${100*o/vdd}%;background:${vcol(o,vdd)}"></div></div><output class="${good?'good':'warn'}">${f2(o)} V</output></div>`;
+  $('whyBars').innerHTML=`<div class="brow"><span>Input Vin</span><div class="meter"><div style="width:${100*v/vdd}%;background:var(--muted)"></div></div><output>${f2(v)} V</output></div>`+row('NMOS only',outN,Math.abs(outN-v)<0.005)+row('PMOS only',outP,Math.abs(outP-v)<0.005)+row('Transmission gate',outT,true);
+  const eN=v-outN,eP=outP-v;
+  $('whyStatus').innerHTML=eN>0.005?`<b>Near VDD:</b> NMOS loses ${f2(eN)} V. The PMOS carries the signal, so the TG output is correct.`:
+    eP>0.005?`<b>Near 0 V:</b> PMOS cannot go below ${f2(lP)} V. The NMOS carries the signal, so the TG output is correct.`:
+    '<b>Mid-range:</b> both single devices are accurate here. The TG is accurate everywhere.';
+  const n=60,N=[],P=[],T=[];for(let i=0;i<=n;i++){const x=vdd*i/n;N.push([x,Math.min(x,lN)]);P.push([x,Math.max(x,lP)]);T.push([x,x]);}
+  $('whyChart').innerHTML=chart([{n:'NMOS only',c:'var(--lo)',pts:N},{n:'PMOS only',c:'var(--hi)',pts:P},{n:'Transmission gate',c:'var(--good)',pts:T,d:1,w:2.5}],[0,vdd],[0,vdd],{xl:'Vin (V)',yl:'Vout (V)',aria:'Transfer curves',mark:{x:v,pts:[{y:outN,c:'var(--lo)'},{y:outP,c:'var(--hi)'},{y:outT,c:'var(--good)'}]}});
+  // conductance
+  const gn=x=>Math.max(0,vdd-x-vth),gp=x=>Math.max(0,x-vth),GN=[],GP=[],GT=[];
+  for(let i=0;i<=n;i++){const x=vdd*i/n;GN.push([x,gn(x)]);GP.push([x,gp(x)]);GT.push([x,gn(x)+gp(x)]);}
+  const ymax=Math.max(0.2,vdd);
+  $('ronChart').innerHTML=chart([{n:'NMOS conductance',c:'var(--lo)',pts:GN},{n:'PMOS conductance',c:'var(--hi)',pts:GP},{n:'TG total',c:'var(--good)',pts:GT,w:4}],[0,vdd],[0,ymax],{xl:'Vin (V)',yl:'conductance (arb. units)',aria:'Conductance against input voltage',mark:{x:v,pts:[{y:gn(v),c:'var(--lo)'},{y:gp(v),c:'var(--hi)'},{y:gn(v)+gp(v),c:'var(--good)'}]}});
+  const tot=GT.map(p=>p[1]),mn=Math.min(...tot),mx=Math.max(...tot);
+  $('ronKpi').innerHTML=`<div class="k-good"><b>${f2(gn(v)+gp(v),2)}</b><span>TG conductance at this Vin</span></div><div><b>${f2(mn,2)} to ${f2(mx,2)}</b><span>TG range across the sweep</span></div><div class="${gn(vdd)+gp(vdd)<0.01?'k-warn':''}"><b>${f2(Math.min(...tot.slice(5,-5)),2)}</b><span>Weakest point away from the rails</span></div>`;
+}
+$('tVin').addEventListener('input',drawWhy);
+$('tV0').addEventListener('click',()=>{$('tVin').value=0;drawWhy();});
+$('tVH').addEventListener('click',()=>{$('tVin').value=S.vdd;drawWhy();});
+
+/* ---------- 2. circuit ---------- */
+let cD=0,cC=0;
+function drawC(){
+  pair('cD0','cD1',cD);pair('cC0','cC1',cC);
+  const {vdd,vth,body}=S,lN=limN(vdd,vth,body),lP=limP(vdd,vth,body),on=cC===1;
+  const dc=vcol(cD?vdd:0,vdd),nL=cD?lN:0,pL=cD?vdd:lP,qc=on?vcol(cD?vdd:0,vdd):'var(--muted)';
+  let o=`<text x="24" y="208" class="label">D</text>`+pl([[62,200],[160,200]],'stroke:'+dc)+dot(160,200,dc);
+  o+=pl([[160,120],[160,300]],'stroke:'+dc);
+  o+=pl([[160,120],[334,120]],'stroke:'+dc)+mosH(380,120,'n',on,lcol(cC));
+  o+=`<text x="380" y="36" text-anchor="middle" class="label">φ = ${cC}</text>`;
+  o+=pl([[160,300],[334,300]],'stroke:'+dc)+mosH(380,300,'p',on,lcol(1-cC));
+  o+=`<text x="380" y="214" text-anchor="middle" class="label"><tspan>φ\u0304 = ${1-cC}</tspan></text>`;
+  o+=`<text x="380" y="164" text-anchor="middle" class="small">NMOS ${on?'ON':'OFF'}</text><text x="380" y="352" text-anchor="middle" class="small">PMOS ${on?'ON':'OFF'}</text>`;
+  const nc=on?vcol(nL,vdd):'var(--muted)',pc=on?vcol(pL,vdd):'var(--muted)',dash=on?'':';stroke-dasharray:10 8';
+  o+=pl([[426,120],[600,120]],'stroke:'+nc+dash)+pl([[426,300],[600,300]],'stroke:'+pc+dash);
+  o+=pl([[600,120],[600,300]],'stroke:'+qc+dash)+dot(600,200,qc)+pl([[600,200],[700,200]],'stroke:'+qc+dash);
+  o+=`<circle cx="752" cy="200" r="32" style="fill:${qc}" class="lamp"/><text x="752" y="208" text-anchor="middle" class="label" style="fill:#fff;font-weight:700">Q</text>`;
+  o+=`<text x="752" y="254" text-anchor="middle" class="label">${on?(cD?'VDD':'0 V'):'float'}</text>`;
+  if(on){o+=`<text x="520" y="106" text-anchor="middle" class="small">NMOS branch ${f2(nL)} V</text><text x="520" y="326" text-anchor="middle" class="small">PMOS branch ${f2(pL)} V</text>`;}
+  $('cSvg').innerHTML=o;
+  $('cStatus').innerHTML=!on?'<b>φ = 0:</b> NMOS gate = 0 and PMOS gate = 1. Both are OFF, so Q is isolated.':
+    cD?`<b>φ = 1, D = 1:</b> the PMOS pulls Q to <span class="good">VDD</span>. The NMOS alone would stop at ${f2(lN)} V, but the stronger PMOS dominates.`:
+       `<b>φ = 1, D = 0:</b> the NMOS pulls Q to <span class="good">0 V</span>. The PMOS alone would stop at ${f2(lP)} V.`;
+  $('cSym').innerHTML=tgSym(210,100,on,'φ','φ',false,true,lcol(cC),lcol(1-cC))+pl([[60,100],[176,100]],'stroke:'+dc)+pl([[244,100],[360,100]],'stroke:'+qc)+`<text x="50" y="106" text-anchor="end" class="label">D</text><text x="372" y="106" class="label">Q</text><text x="210" y="218" text-anchor="middle" class="small" style="fill:${on?'var(--good)':'var(--muted)'};font-weight:700">${on?'OPEN':'closed'}</text>`;
+}
+[['cD0',0,'D'],['cD1',1,'D'],['cC0',0,'C'],['cC1',1,'C']].forEach(([id,v,k])=>$(id).addEventListener('click',()=>{if(k==='D')cD=v;else cC=v;drawC();}));
+
+/* ---------- 4. TG logic ---------- */
+const TL={
+  MUX:{ins:['A','B','S'],lab:'Y = S̄·A + S·B',t:[{s:[0,0],g:[2,1]},{s:[1,0],g:[2,0]}]},
+  XOR:{ins:['A','B'],lab:'Y = A ⊕ B',t:[{s:[1,0],g:[0,1]},{s:[1,1],g:[0,0]}]},
+  XNOR:{ins:['A','B'],lab:'Y = A ⊙ B (XNOR)',t:[{s:[1,0],g:[0,0]},{s:[1,1],g:[0,1]}]}
+};
+let tlSel='MUX',tlV=[0,0,0];
+const tlVal=(r,v)=>r[1]?1-v[r[0]]:v[r[0]];
+const tlEval=(g,v)=>{const on=g.t.map(t=>tlVal(t.g,v)===1);const i=on.indexOf(true);return {on,i,y:i<0?null:tlVal(g.t[i].s,v)};};
+function drawTL(){
+  const g=TL[tlSel],v=tlV,{vdd}=S,r=tlEval(g,v),yc=r.y===null?'var(--muted)':vcol(r.y?vdd:0,vdd);
+  let o='';const rows=[150,350];
+  g.t.forEach((t,i)=>{
+    const wy=rows[i],sv=tlVal(t.s,v),gv=tlVal(t.g,v),on=r.on[i],sc=vcol(sv?vdd:0,vdd),bc=on?sc:'var(--muted)',dash=on?'':';stroke-dasharray:10 8';
+    o+=`<circle cx="66" cy="${wy}" r="30" style="fill:${sc}" class="lamp"/><text x="66" y="${wy+7}" text-anchor="middle" class="label" style="fill:#fff;font-weight:700">${sig(g.ins[t.s[0]],t.s[1])}</text><text x="66" y="${wy+52}" text-anchor="middle" class="small">= ${sv}</text>`;
+    o+=pl([[98,wy],[346,wy]],'stroke:'+sc);
+    o+=tgSym(380,wy,on,g.ins[t.g[0]],g.ins[t.g[0]],!!t.g[1],!t.g[1],lcol(gv),lcol(1-gv));
+    o+=pl([[414,wy],[590,wy]],'stroke:'+bc+dash)+pl([[590,wy],[590,250]],'stroke:'+bc+dash);
+  });
+  o+=dot(590,250,yc)+pl([[590,250],[730,250]],'stroke:'+yc);
+  o+=`<circle cx="782" cy="250" r="32" style="fill:${yc}" class="lamp"/><text x="782" y="258" text-anchor="middle" class="label" style="fill:#fff;font-weight:700">Y</text><text x="782" y="304" text-anchor="middle" class="label">${r.y===null?'?':r.y+(r.y?' (VDD)':' (0 V)')}</text>`;
+  $('tlSvg').innerHTML=o;
+  $('tlStatus').innerHTML=`<b>${g.lab}.</b> Inputs: ${g.ins.map((n,i)=>n+' = '+v[i]).join(', ')}. Gate ${r.i+1} is open, so Y = ${r.y} at <span class="good">full swing</span>.`;
+  const n=g.ins.length;let h=`<table class="truth"><tr>${g.ins.map(x=>`<th>${x}</th>`).join('')}<th>Y</th></tr>`;
+  for(let k=0;k<(1<<n);k++){const vv=g.ins.map((_,j)=>(k>>(n-1-j))&1);const cur=vv.every((x,j)=>x===v[j]);h+=`<tr class="${cur?'highlight':''}">${vv.map(x=>`<td>${x}</td>`).join('')}<td>${tlEval(g,vv).y}</td></tr>`;}
+  $('tlTable').innerHTML=h+'</table>';
+}
+const tlBuild=()=>{$('tlIn').innerHTML=TL[tlSel].ins.map((n,i)=>`<button data-i="${i}" class="${tlV[i]?'active':''}">${n} = ${tlV[i]}</button>`).join('');};
+btns('tlSel',[['MUX','2:1 MUX'],['XOR','XOR'],['XNOR','XNOR']],()=>tlSel,v=>{tlSel=v;tlV=[0,0,0];tlBuild();drawTL();});
+$('tlIn').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tlV[+b.dataset.i]^=1;tlBuild();drawTL();});
+tlBuild();
+
+/* ---------- 5. latch ---------- */
+let lD=0,lC=0,lQ=0;
+function drawL(){
+  if(lC===1)lQ=lD;
+  pair('lD0','lD1',lD);pair('lC0','lC1',lC);
+  const {vdd}=S,tr_=lC===1,fb=!tr_,dc=vcol(lD?vdd:0,vdd),xv=tr_?lD:lQ,xc=vcol(xv?vdd:0,vdd),qc=xc;
+  let o=`<circle cx="50" cy="190" r="26" style="fill:${dc}" class="lamp"/><text x="50" y="197" text-anchor="middle" class="label" style="fill:#fff;font-weight:700">D</text>`;
+  o+=pl([[76,190],[146,190]],'stroke:'+dc);
+  o+=tgSym(180,190,tr_,'φ','φ',false,true,lcol(lC),lcol(1-lC));
+  o+=pl([[214,190],[290,190]],'stroke:'+xc+(tr_?'':';stroke-dasharray:10 8'))+pl([[290,190],[330,190]],'stroke:'+xc)+dot(290,190,xc);
+  o+=invSym(330,190)+pl([[376,190],[420,190]],'stroke:'+vcol(xv?0:vdd,vdd))+invSym(420,190)+pl([[466,190],[640,190]],'stroke:'+qc)+dot(560,190,qc);
+  o+=`<circle cx="690" cy="190" r="30" style="fill:${qc}" class="lamp"/><text x="690" y="198" text-anchor="middle" class="label" style="fill:#fff;font-weight:700">Q</text>`;
+  o+=pl([[560,190],[560,70],[484,70]],'stroke:'+(fb?qc:'var(--muted)')+(fb?'':';stroke-dasharray:8 6'))+pl([[408,70],[290,70],[290,190]],'stroke:'+(fb?qc:'var(--muted)')+(fb?'':';stroke-dasharray:8 6'));
+  o+=tgSym(446,70,fb,'φ','φ',true,false,lcol(1-lC),lcol(lC));
+  o+=`<text x="500" y="50" class="small">feedback gate</text><text x="180" y="284" text-anchor="middle" class="small">input gate</text>`;
+  $('lSvg').innerHTML=o;
+  $('lr0').classList.toggle('highlight',lC===0);$('lr1').classList.toggle('highlight',lC===1&&lD===0);$('lr2').classList.toggle('highlight',lC===1&&lD===1);
+  $('lStatus').innerHTML=lC?`<b>TRANSPARENT:</b> φ = 1. The input gate is open and the feedback gate is closed. Q follows D = ${lQ}.`:`<b>HOLD:</b> φ = 0. The input gate is closed and the feedback gate is open, so the inverter loop keeps Q = ${lQ}.`;
+}
+[['lD0',0,'D'],['lD1',1,'D'],['lC0',0,'C'],['lC1',1,'C']].forEach(([id,v,k])=>$(id).addEventListener('click',()=>{if(k==='D')lD=v;else lC=v;drawL();}));
+
+/* ---------- 6. clock load ---------- */
+function drawK(){
+  const N=+$('kN').value,Cg=+$('kC').value,f=+$('kF').value,inv=$('kInv').checked,{vdd}=S;
+  $('kNT').textContent=N;$('kCT').textContent=f2(Cg,1)+' fF';$('kFT').textContent=f+' MHz';
+  const styles=[['NMOS pass, dynamic',2,0],['TG, dynamic',4,4],['TG, static + feedback gate',8,4]];
+  const P=styles.map(([n,d,ex])=>{const dev=d+(inv?ex:0);return {n,dev,p:N*dev*Cg*1e-15*vdd*vdd*f*1e6*1e3};});
+  const mx=Math.max(...P.map(x=>x.p));
+  $('kBars').innerHTML=P.map((x,i)=>`<div class="brow"><span>${x.n}<br><span class="small" style="font-size:.8rem">${x.dev} clocked loads</span></span><div class="meter"><div style="width:${100*x.p/mx}%;background:${['var(--lo)','var(--hi)','var(--accent)'][i]}"></div></div><output>${f2(x.p,2)} mW</output></div>`).join('')+`<p style="color:var(--muted);font-size:.9rem">At VDD = ${f2(vdd)} V. Data-path power and clock buffers are not included.</p>`;
+}
+['kN','kC','kF'].forEach(i=>$(i).addEventListener('input',drawK));$('kInv').addEventListener('change',drawK);
+
+redraws.push(drawWhy,drawC,drawTL,drawL,drawK);
+bindQuiz();redrawAll();
+</script>
+</body>
+</html>
